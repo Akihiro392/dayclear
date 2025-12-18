@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DayClear</title>
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f7f7f7;
+      margin: 0;
+      padding: 0;
+    }
+    .app {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 20px;
+      min-height: 100vh;
+      background: #ffffff;
+    }
+    h1 {
+      font-size: 22px;
+      margin-bottom: 10px;
+    }
+    .date {
+      color: #666;
+      margin-bottom: 30px;
+    }
+    .goal-box {
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 30px;
+    }
+    .goal-label {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 8px;
+    }
+    .goal-text {
+      font-size: 18px;
+      margin-bottom: 20px;
+    }
+    button {
+      width: 100%;
+      padding: 14px;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .done-btn {
+      background: #4CAF50;
+      color: #fff;
+    }
+    .done-btn:disabled {
+      background: #a5d6a7;
+    }
+    .streak {
+      margin-top: 30px;
+      font-size: 16px;
+      text-align: center;
+    }
+    .set-goal {
+      background: #2196F3;
+      color: #fff;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      font-size: 16px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>DayClear</h1>
+    <div class="date" id="date"></div>
+
+    <div class="goal-box" id="goalBox">
+      <div class="goal-label">今日の目標</div>
+      <div class="goal-text" id="goalText">未設定</div>
+      <button class="done-btn" id="doneBtn" disabled>達成した！</button>
+    </div>
+
+    <div id="setGoalArea">
+      <input type="text" id="goalInput" placeholder="5分で終わる目標を書こう" />
+      <button class="set-goal" id="setGoalBtn">目標を設定する</button>
+    </div>
+
+    <div class="streak" id="streak">🔥 連続達成：0日</div>
+  </div>
+
+  <script>
+    const dateEl = document.getElementById("date");
+    const goalText = document.getElementById("goalText");
+    const doneBtn = document.getElementById("doneBtn");
+    const goalInput = document.getElementById("goalInput");
+    const setGoalBtn = document.getElementById("setGoalBtn");
+    const streakEl = document.getElementById("streak");
+
+    const today = new Date().toLocaleDateString("ja-JP");
+    dateEl.textContent = today;
+
+    let goal = localStorage.getItem("goal");
+    let completed = localStorage.getItem("completed") === "true";
+    let streak = Number(localStorage.getItem("streak") || 0);
+
+    if (goal) {
+      goalText.textContent = goal;
+      doneBtn.disabled = completed;
+    }
+
+    if (completed) {
+      doneBtn.textContent = "達成済み ✔";
+    }
+
+    streakEl.textContent = `🔥 連続達成：${streak}日`;
+
+    setGoalBtn.addEventListener("click", () => {
+      const value = goalInput.value.trim();
+      if (!value) return;
+      localStorage.setItem("goal", value);
+      localStorage.setItem("completed", "false");
+      goalText.textContent = value;
+      doneBtn.disabled = false;
+      goalInput.value = "";
+    });
+
+    doneBtn.addEventListener("click", () => {
+      localStorage.setItem("completed", "true");
+      streak++;
+      localStorage.setItem("streak", streak);
+      doneBtn.textContent = "達成済み ✔";
+      doneBtn.disabled = true;
+      streakEl.textContent = `🔥 連続達成：${streak}日`;
+    });
+  </script>
+</body>
+</html>
+
